@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:semester_projest_4/games/letter_rush/letter_rush_screen.dart';
 
-Future<void> pumpGame(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(1200, 900);
+Future<void> pumpGame(
+  WidgetTester tester, {
+  Size size = const Size(1200, 900),
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -79,5 +82,33 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Score: 0'), findsOneWidget);
+  });
+
+  testWidgets('start button is reachable on a small landscape screen', (
+    tester,
+  ) async {
+    await pumpGame(tester, size: const Size(800, 360));
+
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.byKey(const ValueKey('letter-rush-start')));
+    await tester.pump();
+    await startGame(tester);
+
+    expect(find.text('Find: A'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('start button is reachable on a phone portrait screen', (
+    tester,
+  ) async {
+    await pumpGame(tester, size: const Size(390, 700));
+
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.byKey(const ValueKey('letter-rush-start')));
+    await tester.pump();
+    await startGame(tester);
+
+    expect(find.text('Find: A'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

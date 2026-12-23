@@ -427,8 +427,16 @@ class _LetterRushScreenState extends State<LetterRushScreen>
       _steer(1);
       return KeyEventResult.handled;
     }
-    if (key == LogicalKeyboardKey.space) {
-      _boost();
+    if (key == LogicalKeyboardKey.space ||
+        key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
+      if (_phase == _Phase.playing) {
+        if (key == LogicalKeyboardKey.space) _boost();
+      } else if (_phase == _Phase.paused) {
+        _togglePause();
+      } else {
+        _startGame();
+      }
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.keyP || key == LogicalKeyboardKey.escape) {
@@ -516,22 +524,27 @@ class _LetterRushScreenState extends State<LetterRushScreen>
   }
 
   Widget _buildHud() {
+    final narrow = MediaQuery.sizeOf(context).width < 480;
     return Container(
       color: const Color(0xFF6C4CF1),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: EdgeInsets.symmetric(horizontal: narrow ? 8 : 12, vertical: 6),
       child: Row(
         children: [
           const Icon(Icons.emoji_events, color: Color(0xFFFFC342)),
           const SizedBox(width: 6),
-          Text(
-            'Score: $_score',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+          Flexible(
+            child: Text(
+              'Score: $_score',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: narrow ? 16 : 20,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-          const SizedBox(width: 16),
+          SizedBox(width: narrow ? 6 : 16),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -539,7 +552,7 @@ class _LetterRushScreenState extends State<LetterRushScreen>
                 Icon(
                   i < _lives ? Icons.favorite : Icons.favorite_border,
                   color: i < _lives ? Colors.pinkAccent : Colors.white54,
-                  size: 26,
+                  size: narrow ? 20 : 26,
                 ),
             ],
           ),
@@ -718,9 +731,13 @@ class _LetterRushScreenState extends State<LetterRushScreen>
   Widget _buildControls() {
     final playing = _phase == _Phase.playing;
     final boostReady = playing && _boostCooldown <= 0;
+    final narrow = MediaQuery.sizeOf(context).width < 480;
     return Container(
       color: const Color(0xFF2B2350),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: EdgeInsets.symmetric(
+        horizontal: narrow ? 8 : 16,
+        vertical: narrow ? 8 : 12,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -739,12 +756,12 @@ class _LetterRushScreenState extends State<LetterRushScreen>
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFFF8A3D),
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 28,
-                    vertical: 16,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: narrow ? 14 : 28,
+                    vertical: narrow ? 12 : 16,
                   ),
-                  textStyle: const TextStyle(
-                    fontSize: 20,
+                  textStyle: TextStyle(
+                    fontSize: narrow ? 16 : 20,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -757,7 +774,7 @@ class _LetterRushScreenState extends State<LetterRushScreen>
               ),
               const SizedBox(height: 6),
               SizedBox(
-                width: 130,
+                width: narrow ? 84 : 130,
                 child: LinearProgressIndicator(
                   value: _boostCooldown <= 0
                       ? 1
@@ -794,7 +811,10 @@ class _LetterRushScreenState extends State<LetterRushScreen>
       style: ElevatedButton.styleFrom(
         backgroundColor: const Color(0xFF6C4CF1),
         foregroundColor: Colors.white,
-        minimumSize: const Size(96, 64),
+        minimumSize: Size(
+          MediaQuery.sizeOf(context).width < 480 ? 70 : 96,
+          MediaQuery.sizeOf(context).width < 480 ? 56 : 64,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       child: Column(
@@ -814,12 +834,12 @@ class _LetterRushScreenState extends State<LetterRushScreen>
         content = Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🚗💨', style: TextStyle(fontSize: 48)),
+            const Text('🚗💨', style: TextStyle(fontSize: 36)),
             const Text(
               'Letter Rush 3D',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 40,
+                fontSize: 32,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF2B2350),
               ),
@@ -831,9 +851,9 @@ class _LetterRushScreenState extends State<LetterRushScreen>
               'Steer with the buttons, arrow keys, or swipe. '
               'Avoid the other cars — you have 3 hearts.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18),
+              style: TextStyle(fontSize: 16),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 14),
             ElevatedButton.icon(
               key: const ValueKey('letter-rush-start'),
               onPressed: _startGame,
@@ -927,18 +947,25 @@ class _LetterRushScreenState extends State<LetterRushScreen>
         content = const SizedBox.shrink();
     }
 
+    // The road area can be short (small landscape windows, phones), and a
+    // fixed-height card pushed the Start button off-screen there. Keep the
+    // card scrollable and compact so the button is always reachable.
     return Container(
       color: Colors.black.withValues(alpha: 0.35),
       alignment: Alignment.center,
-      padding: const EdgeInsets.all(20),
-      child: Card(
-        elevation: 10,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: content,
+      padding: const EdgeInsets.all(12),
+      child: SingleChildScrollView(
+        child: Card(
+          elevation: 10,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: content,
+            ),
           ),
         ),
       ),
