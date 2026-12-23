@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_tts/flutter_tts.dart';
 
 class AudioService {
@@ -8,7 +9,8 @@ class AudioService {
 
   Future<void> _prepare() async {
     if (_ready) return;
-    await _tts.setLanguage('en-US');
+    final englishAvailable = await _tts.isLanguageAvailable('en-US');
+    await _tts.setLanguage(englishAvailable == true ? 'en-US' : 'en');
     await _tts.setSpeechRate(0.42);
     await _tts.setPitch(1.08);
     await _tts.setVolume(1.0);
@@ -19,8 +21,16 @@ class AudioService {
     try {
       await _prepare();
       await _tts.stop();
-      await _tts.speak(phrase);
-    } catch (_) {
+      final result = await _tts.speak(phrase);
+      if (result != 1) {
+        debugPrint(
+          'Text-to-speech did not start (result: $result). '
+          'On an emulator, install/enable Speech Services by Google '
+          'and download an English voice.',
+        );
+      }
+    } catch (error) {
+      debugPrint('Text-to-speech unavailable: $error');
       // Keep the lesson usable if a device has no speech engine available.
     }
   }
