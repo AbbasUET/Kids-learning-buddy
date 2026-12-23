@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'features/alphabet/screens/alphabet_home_screen.dart';
 import 'games/car_alphabet/car_alphabet_screen.dart';
+import 'games/letter_rush/letter_rush_screen.dart';
 import 'features/numbers/screens/number_drag_game_screen.dart';
 import 'features/numbers/screens/number_learning_screen.dart';
 import 'games/number_space/number_game_screen.dart';
@@ -185,10 +186,10 @@ class _AppShellState extends State<AppShell> {
             (profile?['displayName'] as String?) ??
             user.displayName ??
             'Little Explorer';
-        stars = profile?['stars'] as int? ?? 20;
-        xp = profile?['xp'] as int? ?? 0;
-        correctAnswers = profile?['correctAnswers'] as int? ?? 0;
-        lessonsCompleted = profile?['lessonsCompleted'] as int? ?? 0;
+        stars = (profile?['stars'] as num?)?.toInt() ?? 20;
+        xp = (profile?['xp'] as num?)?.toInt() ?? 0;
+        correctAnswers = (profile?['correctAnswers'] as num?)?.toInt() ?? 0;
+        lessonsCompleted = (profile?['lessonsCompleted'] as num?)?.toInt() ?? 0;
         bonusClaimed = profile?['bonusClaimed'] as bool? ?? false;
         signedIn = true;
       });
@@ -249,10 +250,10 @@ class _AppShellState extends State<AppShell> {
       (profile?['displayName'] as String?) ??
           user.displayName ??
           email.split('@').first,
-      savedStars: profile?['stars'] as int?,
-      savedXp: profile?['xp'] as int?,
-      savedCorrect: profile?['correctAnswers'] as int?,
-      savedLessons: profile?['lessonsCompleted'] as int?,
+      savedStars: (profile?['stars'] as num?)?.toInt(),
+      savedXp: (profile?['xp'] as num?)?.toInt(),
+      savedCorrect: (profile?['correctAnswers'] as num?)?.toInt(),
+      savedLessons: (profile?['lessonsCompleted'] as num?)?.toInt(),
       savedBonusClaimed: profile?['bonusClaimed'] as bool?,
       showOnboarding: !create,
     );
@@ -272,10 +273,10 @@ class _AppShellState extends State<AppShell> {
           user.displayName ??
           user.email?.split('@').first ??
           'Little Explorer',
-      savedStars: profile?['stars'] as int?,
-      savedXp: profile?['xp'] as int?,
-      savedCorrect: profile?['correctAnswers'] as int?,
-      savedLessons: profile?['lessonsCompleted'] as int?,
+      savedStars: (profile?['stars'] as num?)?.toInt(),
+      savedXp: (profile?['xp'] as num?)?.toInt(),
+      savedCorrect: (profile?['correctAnswers'] as num?)?.toInt(),
+      savedLessons: (profile?['lessonsCompleted'] as num?)?.toInt(),
       savedBonusClaimed: profile?['bonusClaimed'] as bool?,
     );
   }
@@ -529,6 +530,17 @@ class _AppShellState extends State<AppShell> {
                   voiceEnabled: soundOn,
                   onComplete: (score) =>
                       _recordGameScore('Car Adventure', score),
+                ),
+              ),
+            );
+            return;
+          }
+          if (game == 'Letter Rush 3D') {
+            Navigator.of(routeContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => LetterRushScreen(
+                  voiceEnabled: soundOn,
+                  onComplete: (score) => _recordGameScore('Letter Rush', score),
                 ),
               ),
             );
@@ -932,19 +944,42 @@ class _AuthScreenState extends State<AuthScreen> {
   );
 
   Future<void> _submit() async {
+    final trimmedEmail = email.text.trim();
+    final emailLooksValid = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+        .hasMatch(trimmedEmail);
+    if (!emailLooksValid) {
+      setState(
+        () => errorMessage =
+            'Please enter a valid email address, '
+            'for example name@gmail.com.',
+      );
+      return;
+    }
+    if (password.text.isEmpty) {
+      setState(() => errorMessage = 'Please enter your password.');
+      return;
+    }
+    if (createAccount && password.text.length < 6) {
+      setState(
+        () => errorMessage = 'Choose a password with at least 6 characters.',
+      );
+      return;
+    }
     setState(() {
       isLoading = true;
       errorMessage = null;
     });
     try {
       await widget.onAuthenticate(
-        email.text,
+        trimmedEmail,
         password.text,
         name.text,
         createAccount,
       );
     } on FirebaseAuthException catch (error) {
-      debugPrint('Firebase authentication error [${error.code}]: ${error.message}');
+      debugPrint(
+        'Firebase authentication error [${error.code}]: ${error.message}',
+      );
       if (mounted) {
         setState(
           () => errorMessage = switch (error.code) {
@@ -953,7 +988,10 @@ class _AuthScreenState extends State<AuthScreen> {
             'invalid-email' => 'Please enter a valid email address.',
             'weak-password' => 'Choose a password with at least 6 characters.',
             'operation-not-allowed' =>
-              'Email and password sign-up is currently unavailable.',
+              'This sign-in method is not enabled in Firebase yet. '
+                  'Enable Email/Password in Firebase Authentication.',
+            'user-disabled' =>
+              'This account has been disabled. Please contact support.',
             'network-request-failed' =>
               'Network problem. Check your connection and try again.',
             'too-many-requests' =>
@@ -961,9 +999,27 @@ class _AuthScreenState extends State<AuthScreen> {
             'user-not-found' => 'Account not found. Please create an account.',
             'wrong-password' || 'invalid-credential' =>
               'The email or password is incorrect. Please try again.',
-            _ => createAccount
-                ? 'Could not create your account. Please try again.'
-                : 'Could not sign in. Please try again.',
+            _ =>
+              createAccount
+                  ? 'Could not create your account. Please try again.'
+                  : 'Could not sign in. Please try again.',
+          },
+        );
+      }
+    } on FirebaseException catch (error) {
+      // Firestore/profile errors should already be handled before this
+      // point, but never show a raw [cloud_firestore/...] message.
+      debugPrint('Firebase error [${error.code}]: ${error.message}');
+      if (mounted) {
+        setState(
+          () => errorMessage = switch (error.code) {
+            'unavailable' =>
+              'You appear to be offline. Check your internet connection '
+                  'and try again.',
+            'permission-denied' =>
+              'Your profile could not be loaded. Check the Firestore '
+                  'rules in Firebase, then try again.',
+            _ => 'Something went wrong. Please try again.',
           },
         );
       }
@@ -973,7 +1029,8 @@ class _AuthScreenState extends State<AuthScreen> {
         setState(
           () => errorMessage = createAccount
               ? 'Could not create your account. Please try again.'
-              : error.toString().replaceFirst('Bad state: ', ''),
+              : 'Could not sign in. Please check your email and '
+                    'password, then try again.',
         );
       }
     } finally {
@@ -989,13 +1046,44 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       await widget.onGoogleSignIn();
     } on FirebaseAuthException catch (error) {
-      if (error.code != 'google-sign-in-cancelled') {
-        setState(() => errorMessage =
-            error.message ?? 'Could not sign in with Google. Please try again.');
+      debugPrint('Google sign-in error [${error.code}]: ${error.message}');
+      if (!mounted) return;
+      if (error.code == 'google-sign-in-cancelled' ||
+          error.code == 'popup-closed-by-user' ||
+          error.code == 'cancelled-popup-request') {
+        setState(() => errorMessage = null);
+      } else {
+        setState(
+          () => errorMessage = switch (error.code) {
+            'operation-not-allowed' =>
+              'Google sign-in is not enabled in Firebase yet. Enable '
+                  'Authentication → Sign-in method → Google.',
+            'unauthorized-domain' =>
+              'This website address is not allowed for Google sign-in. '
+                  'Add it in Firebase Authentication → Settings → '
+                  'Authorized domains, or run the app on localhost.',
+            'network-request-failed' =>
+              'Network problem. Check your connection and try again.',
+            'account-exists-with-different-credential' =>
+              'An account already exists with this email. Please log in '
+                  'with email and password instead.',
+            'invalid-credential' =>
+              'Google sign-in could not be verified. Please try again.',
+            _ =>
+              error.message ??
+                  'Could not sign in with Google. Please try again.',
+          },
+        );
       }
     } catch (error) {
-      setState(() => errorMessage =
-          error.toString().replaceFirst('Bad state: ', ''));
+      debugPrint('Unexpected Google sign-in error: $error');
+      if (mounted) {
+        setState(
+          () => errorMessage =
+              'Could not sign in with Google. Please try again, '
+              'or use email login.',
+        );
+      }
     } finally {
       if (mounted) setState(() => isLoading = false);
     }
@@ -1988,6 +2076,13 @@ class GamesScreen extends StatelessWidget {
                         detail: 'Steer, boost, and collect A to Z',
                         color: const Color(0xFFDDF5E7),
                         onTap: () => onPlay('Alphabet Highway Racing'),
+                      ),
+                      GameTile(
+                        emoji: '🏎️',
+                        title: 'Letter Rush 3D',
+                        detail: 'Drive the city road and collect A to Z',
+                        color: const Color(0xFFFFE3EC),
+                        onTap: () => onPlay('Letter Rush 3D'),
                       ),
                       GameTile(
                         emoji: '🚀',
