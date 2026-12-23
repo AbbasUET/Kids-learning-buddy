@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInAs(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read: if signedInAs(userId);
+      allow create: if signedInAs(userId)
+        && request.resource.data.keys().hasOnly([
+          'displayName', 'email', 'stars', 'xp', 'correctAnswers',
+          'lessonsCompleted', 'bonusClaimed', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.stars == 20
+        && request.resource.data.xp == 0
+        && request.resource.data.correctAnswers == 0
+        && request.resource.data.lessonsCompleted == 0
+        && request.resource.data.bonusClaimed == false;
+      allow update: if signedInAs(userId)
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'updatedAt']))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stars', 'xp', 'correctAnswers', 'updatedAt'])
+            && request.resource.data.stars == resource.data.stars + 10
+            && request.resource.data.xp == resource.data.xp + 10
+            && request.resource.data.correctAnswers == resource.data.correctAnswers + 1)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lessonsCompleted', 'updatedAt'])
+            && request.resource.data.lessonsCompleted == resource.data.lessonsCompleted + 1)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stars', 'bonusClaimed', 'updatedAt'])
+            && resource.data.bonusClaimed == false
+            && request.resource.data.bonusClaimed == true
+            && request.resource.data.stars == resource.data.stars + 5)
+        );
+      allow delete: if signedInAs(userId);
+
+      match /activity/{activityId} {
+        allow read: if signedInAs(userId);
+        allow create: if signedInAs(userId)
+          && request.resource.data.keys().hasOnly(['category', 'type', 'createdAt']);
+        allow update, delete: if false;
+      }
+    }
+  }
+}

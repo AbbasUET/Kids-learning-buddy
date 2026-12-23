@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1021513228194",
+    "project_id": "smart-kids-learning-buddy-1304",
+    "storage_bucket": "smart-kids-learning-buddy-1304.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1021513228194:android:79df3dc5d9df470d6f9cfb",
+        "android_client_info": {
+          "package_name": "com.example.semester_projest_4"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1021513228194-c9pr217pagk232ha0d33lppet7jmumsd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWXfY2volcdEmzIp7GUSWsi-ZyGd0CPEk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1021513228194-c9pr217pagk232ha0d33lppet7jmumsd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
