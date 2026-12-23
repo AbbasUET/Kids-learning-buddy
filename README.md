@@ -85,6 +85,30 @@ beta. Linux can build the app, but this speech plugin does not provide Linux
 recognition. Web microphone recognition requires a supported browser and secure
 context (HTTPS or localhost).
 
+## Voice on an Android emulator
+
+Spoken letters/numbers use the device text-to-speech engine, and microphone
+practice uses the device speech-recognition service. A plain AOSP emulator
+image often has neither, so the app stays silent there even though the code
+is correct. Use an emulator image **with Google Play**, then:
+
+1. Install or update **Speech Services by Google** from the Play Store and
+   enable the **Google** app.
+2. In emulator **Settings → Accessibility → Text-to-speech output**, choose
+   Speech Services by Google as the preferred engine and download an
+   **English (US)** voice. Tap **Play** there to confirm the emulator itself
+   can speak, and turn the emulator/computer volume up.
+3. For microphone practice, allow the app microphone permission, open the
+   Google app once and allow its microphone permission, and enable host
+   microphone input in the emulator extended controls (**... → Microphone →
+   Virtual microphone uses host audio input**).
+4. Fully stop and re-run the app after changing the manifest or installing
+   a speech engine: `flutter run` (hot reload is not enough).
+
+The Android manifest declares the `TTS_SERVICE` and `RecognitionService`
+queries required on Android 11+. If speech still does not start, the debug
+console prints `Text-to-speech did not start` with the engine result.
+
 ## Firebase and Google sign-in setup
 
 The Android and Web apps are configured for the Firebase project
