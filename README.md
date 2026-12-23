@@ -48,6 +48,19 @@ ABC Letters includes beginner word prompts such as Apple, Ball, and Cat. The
 voice reads each prompt, pronounces and spells a correct word, and repeats the
 prompt after an incorrect choice.
 
+## Letter Rush 3D
+
+Open **Mini Games → Letter Rush 3D**. Drive a car along a pseudo-3D city
+road (a perspective road drawn in Flutter, not a true 3D engine), steer
+between three lanes, avoid traffic, and collect the glowing letters in
+exact A-to-Z order. The learning card shows the current letter with a
+picture word such as “A is for Apple”, and correct letters are spoken when
+sound is on. Wrong letters do not advance progress or cost a life; traffic
+collisions cost one of three hearts, with brief protection after a crash.
+Steer with the on-screen buttons, swipe, or Left/Right and A/D keys; boost
+with the boost button or Space, and pause with the pause button, P or
+Escape.
+
 ## Drag Numbers 1–100
 
 Open **Mini Games → Drag Numbers 1–100**, or use the **Play Drag Numbers
@@ -72,31 +85,72 @@ beta. Linux can build the app, but this speech plugin does not provide Linux
 recognition. Web microphone recognition requires a supported browser and secure
 context (HTTPS or localhost).
 
-## Connect a Firebase project
+## Firebase and Google sign-in setup
 
-The repository includes the Firebase services and Firestore rules, but it does not contain project credentials. To connect your own Firebase project:
+The Android and Web apps are configured for the Firebase project
+`smart-kids-learning-buddy-1304`. Email/password login, Google sign-in and
+Firestore profiles need the matching Firebase Console setup below. If
+Firestore is temporarily offline, a successful Firebase login still enters
+the app with local default progress; the profile syncs on a later visit.
 
-1. Create a project in the [Firebase Console](https://console.firebase.google.com/).
-2. Enable **Authentication → Email/Password** and create a **Cloud Firestore** database.
-3. Install the Firebase CLI and FlutterFire CLI, sign in, then run these commands from the project folder:
-
-   ```sh
-   firebase login
-   dart pub global activate flutterfire_cli
-   flutterfire configure
-   flutter pub get
-   ```
-
-   `flutterfire configure` replaces `lib/firebase_options.dart` with the platform configuration for your Firebase project. Select the platforms you plan to run.
-4. Deploy the included database security rules:
+1. In the [Firebase Console](https://console.firebase.google.com/), open
+   the project and enable **Authentication → Sign-in method → Email/Password**
+   and **Authentication → Sign-in method → Google**. Create the
+   **Cloud Firestore** database and deploy the rules:
 
    ```sh
    firebase deploy --only firestore:rules
    ```
 
-5. Run the app with `flutter run`.
+2. **Android Google sign-in needs the signing SHA-1.** Without it, the
+   Google account picker closes immediately or reports that the account
+   could not be re-authenticated. From the project folder on Windows, get
+   the debug fingerprint with either command:
 
-Until a Firebase project is configured, account sign-in and account creation show a setup message. The app requires an email/password account; it no longer offers a guest bypass. Do not commit private service-account keys. The Flutter Firebase options file contains app configuration identifiers, not a server credential.
+   ```powershell
+   cd android
+   .\gradlew signingReport
+   ```
+
+   or:
+
+   ```powershell
+   keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias androiddebugkey -storepass android -keypass android
+   ```
+
+   Copy the **SHA-1** (and SHA-256) for the debug build, add them in
+   **Firebase Console → Project settings → Your apps → Android app
+   (`com.example.semester_projest_4`) → Add fingerprint**, then download a
+   fresh `google-services.json` and replace `android/app/google-services.json`.
+   A correctly registered file contains an Android OAuth client
+   (`client_type: 1`) with a `certificate_hash`, as well as the Web client
+   (`client_type: 3`) used as `serverClientId`. Repeat with the release /
+   Play App Signing fingerprints for release builds. Use an emulator with
+   Google Play and a signed-in Google account, or a real Android device.
+
+3. **Web Google sign-in** uses a popup with the account chooser. Run the
+   app on `localhost` during development, or add your deployed domain in
+   **Firebase Authentication → Settings → Authorized domains**. Allow
+   popups for the site in the browser.
+
+4. **iOS/macOS are not configured for this Firebase project yet.** The iOS
+   values currently in `lib/firebase_options.dart` belong to a different
+   project, and there is no `GoogleService-Info.plist` in the repo. Register
+   the iOS app in the same Firebase project and re-run
+   `flutterfire configure` selecting iOS/macOS before testing Google
+   sign-in there. Windows/Linux can use email login; the Google account
+   picker is provided by Android, iOS, macOS and Web.
+
+5. Run the app:
+
+   ```sh
+   flutter pub get
+   flutter run
+   ```
+
+Do not commit private service-account keys. The Flutter Firebase options
+file and `google-services.json` contain app configuration identifiers, not
+server credentials.
 
 ## Data stored
 
