@@ -1,0 +1,52 @@
+name: Build Windows App
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Windows app
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.4'
+          cache: true
+
+      - name: Show Flutter version
+        run: flutter --version
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Build the Windows app
+        run: flutter build windows --release
+
+      - name: Zip the Windows app for sharing
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath Smart-Kids-Learning-Buddy-Windows.zip -Force
+
+      - name: Upload the Windows app for download
+        uses: actions/upload-artifact@v4
+        with:
+          name: Smart-Kids-Learning-Buddy-Windows
+          path: Smart-Kids-Learning-Buddy-Windows.zip
+          if-no-files-found: error
+          retention-days: 30
