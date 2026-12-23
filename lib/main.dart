@@ -5,8 +5,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'features/alphabet/screens/alphabet_home_screen.dart';
 import 'games/car_alphabet/car_alphabet_screen.dart';
-import 'games/number_space/number_game_screen.dart';
+import 'features/numbers/screens/number_drag_game_screen.dart';
 import 'features/numbers/screens/number_learning_screen.dart';
+import 'games/number_space/number_game_screen.dart';
 import 'screens/home_screen.dart' show ReaderHomeScreen;
 import 'services/auth_service.dart';
 import 'services/audio_service.dart';
@@ -533,6 +534,18 @@ class _AppShellState extends State<AppShell> {
             );
             return;
           }
+          if (game == 'Drag Numbers 1–100') {
+            Navigator.of(routeContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => NumberDragGameScreen(
+                  voiceEnabled: soundOn,
+                  onComplete: (score) =>
+                      _recordGameScore('Drag Numbers', score),
+                ),
+              ),
+            );
+            return;
+          }
           if (game == 'Number Archery') {
             Navigator.of(routeContext).push(
               MaterialPageRoute<void>(
@@ -563,7 +576,7 @@ class _AppShellState extends State<AppShell> {
       lessonsCompleted++;
       if (game == 'Car Adventure') {
         carGameScore += score;
-      } else {
+      } else if (game == 'Space Blaster') {
         spaceGameScore += score;
       }
     });
@@ -1982,6 +1995,13 @@ class GamesScreen extends StatelessWidget {
                         detail: 'Shoot the targets from 1 to 100',
                         color: const Color(0xFFE4E7FF),
                         onTap: () => onPlay('Number Archery'),
+                      ),
+                      GameTile(
+                        emoji: '👆',
+                        title: 'Drag Numbers 1–100',
+                        detail: 'Drag 1–5, 6–10, all the way to 100',
+                        color: const Color(0xFFFFF1D9),
+                        onTap: () => onPlay('Drag Numbers 1–100'),
                       ),
                       GameTile(
                         emoji: '🧩',

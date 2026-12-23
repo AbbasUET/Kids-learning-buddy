@@ -7,6 +7,7 @@ import '../services/number_speech_service.dart';
 import '../widgets/number_card.dart';
 import '../widgets/number_grid.dart';
 import '../widgets/number_navigation.dart';
+import 'number_drag_game_screen.dart';
 
 const _ink = Color(0xFF26324A);
 const _blue = Color(0xFF687BEA);
@@ -112,6 +113,27 @@ class _NumberLearningScreenState extends State<NumberLearningScreen> {
                         'Choose a number, tap to listen, and keep exploring.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.black54),
+                      ),
+                      const SizedBox(height: 18),
+                      FilledButton.icon(
+                        onPressed: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute<void>(
+                            builder: (_) => NumberDragGameScreen(
+                              voiceEnabled: widget.voiceEnabled,
+                            ),
+                          ),
+                        ),
+                        icon: const Icon(Icons.drag_indicator_rounded),
+                        label: const Text('Play Drag Numbers 1–100'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: _blue,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          textStyle: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 18),
                       SizedBox(

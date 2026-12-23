@@ -48,6 +48,15 @@ ABC Letters includes beginner word prompts such as Apple, Ball, and Cat. The
 voice reads each prompt, pronounces and spells a correct word, and repeats the
 prompt after an incorrect choice.
 
+## Drag Numbers 1–100
+
+Open **Mini Games → Drag Numbers 1–100**, or use the **Play Drag Numbers
+1–100** button on the Numbers screen. Children drag each colourful number
+into its matching place in rounds of five: 1–5, 6–10, and so on up to
+96–100. They can also tap a number and then tap its place. Correct numbers
+are spoken aloud when sound is on, and the group buttons let learners jump
+to 1–10, 11–20, or any later group up to 91–100.
+
 ## Endless Reader
 
 Open **ABC Letters** from the home page to enter Endless Reader. Choose a level,
