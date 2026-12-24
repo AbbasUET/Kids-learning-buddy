@@ -155,7 +155,9 @@ class AuthService {
             'Google sign-in is not set up for this app yet. In Firebase, '
             'enable the Google provider, add this Android app SHA-1 '
             'fingerprint, then download a fresh google-services.json. '
-            'Email login still works.',
+            'Email login still works. '
+            'Google error: ${error.code.name}'
+            '${error.description == null ? '' : ' - ${error.description}'}',
       );
     }
     return switch (error.code) {
